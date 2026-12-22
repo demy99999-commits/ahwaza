@@ -234,7 +234,7 @@ const CEM_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAABKCAIAAACTs
 const CEM_CSS = `#d4d4d4 url(${CEM_IMG}) 0 0/37px 37px`;
 const swatch = (k, c) => k === 'مقبرة' ? CEM_CSS : c;
 const luFill = cls => cls === 'مقبرة' ? 'url(#cemPat)' : (Object.fromEntries(LU)[cls] || '#f5eac1');
-const LU_OTHER = '#f5eac1', LU_LINE = '#6e6e6e', LU_ALPHA = .6; // all other values, outline 0.8 pt, 40% transparent
+const LU_OTHER = '#f5eac1', LU_LINE = '#6e6e6e', LU_ALPHA = 1; // all other values, outline 0.8 pt, fully opaque (user's choice; the mxd uses 40% transparency)
 const UA_COL = '#e60000', UA_W = 4;   // urban space: 3 pt outline
 const DA_LINE = '#38a800', DA_W = 6;  // development protection boundary: 6 pt outline, no fill
 const luLine = cls => cls === 'مقبرة' ? '#000000' : LU_LINE;
@@ -366,14 +366,12 @@ function initMap() {
 function styleLU() {
   ensureCemPattern();
   gLU.setStyle(f => {
-    const p = f.properties, cls = p['استع'];
-    const off = hidden.has(cls), dim = sel && vname(p['قرية']) !== sel;
-    // as in the mxd: 40% layer transparency; other villages are dimmed when one is selected
-    return {color: luLine(cls), weight: 1, fillColor: luFill(cls),
-      fillOpacity: off ? 0 : dim ? .12 : LU_ALPHA, opacity: off ? 0 : dim ? .25 : LU_ALPHA};
+    const cls = f.properties['استع'], alpha = hidden.has(cls) ? 0 : LU_ALPHA;
+    // same colour strength in every village, whether or not one is selected
+    return {color: luLine(cls), weight: 1, fillColor: luFill(cls), fillOpacity: alpha, opacity: alpha};
   });
   gUA.setStyle(f => ({color: UA_COL, weight: sel && vname(f.properties['قرية']) === sel ? UA_W + 2 : UA_W, fillOpacity: 0}));
-  gDA.setStyle(f => ({color: DA_LINE, weight: DA_W, fill: false, opacity: sel && vname(f.properties['قرية']) !== sel ? .4 : 1}));
+  gDA.setStyle({color: DA_LINE, weight: DA_W, fill: false, opacity: 1});
 }
 
 function bars(el, items, opt = {}) {
